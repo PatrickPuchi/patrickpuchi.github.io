@@ -1,0 +1,1495 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Mi presupuesto mensual</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --card-2: #f8fafc;
+      --text: #101828;
+      --muted: #667085;
+      --line: #d9e2ef;
+      --brand: #2563eb;
+      --brand-2: #0ea5e9;
+      --ok: #16a34a;
+      --warn: #f59e0b;
+      --bad: #dc2626;
+      --violet: #7c3aed;
+      --shadow: 0 14px 36px rgba(15, 23, 42, .11);
+      --radius-xl: 26px;
+      --radius-lg: 18px;
+      --nav-h: 76px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      color-scheme: light;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b1020;
+      --card: #151d2f;
+      --card-2: #1f2937;
+      --text: #f8fafc;
+      --muted: #a7b0c0;
+      --line: rgba(255,255,255,.13);
+      --brand: #60a5fa;
+      --brand-2: #22d3ee;
+      --ok: #4ade80;
+      --warn: #fbbf24;
+      --bad: #fb7185;
+      --violet: #a78bfa;
+      --shadow: 0 18px 48px rgba(0,0,0,.34);
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 0%, rgba(37,99,235,.18), transparent 28%),
+        radial-gradient(circle at 90% 5%, rgba(14,165,233,.16), transparent 30%),
+        var(--bg);
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button { border: 0; cursor: pointer; color: inherit; }
+    input, select, textarea {
+      width: 100%;
+      min-height: 46px;
+      border-radius: 15px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--text);
+      padding: 12px 13px;
+      outline: none;
+      transition: border-color .18s ease, box-shadow .18s ease;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 4px rgba(37,99,235,.14);
+    }
+    input[type="checkbox"] { width: auto; min-height: auto; transform: scale(1.15); }
+    label { display: grid; gap: 7px; font-size: .89rem; font-weight: 750; color: var(--muted); }
+    small { color: var(--muted); }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(1.45rem, 5.4vw, 2.2rem); line-height: 1.05; letter-spacing: -.04em; }
+    h2 { font-size: 1.15rem; letter-spacing: -.02em; }
+    h3 { font-size: 1rem; }
+    .muted { color: var(--muted); }
+    .mono { font-variant-numeric: tabular-nums; }
+
+    .app {
+      width: min(930px, 100%);
+      margin: 0 auto;
+      padding: 14px 13px calc(var(--nav-h) + var(--safe-bottom) + 18px);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      margin: -14px -13px 14px;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 13px 13px;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+    }
+
+    .topline { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+    .eyebrow { color: var(--brand); font-size: .75rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; }
+    .theme-btn, .icon-btn {
+      display: grid;
+      place-items: center;
+      min-height: 46px;
+      border-radius: 16px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      box-shadow: 0 8px 22px rgba(15,23,42,.08);
+      font-weight: 900;
+    }
+    .theme-btn { width: 48px; font-size: 1.15rem; }
+
+    .month-row { display: grid; grid-template-columns: 46px 1fr 46px; gap: 9px; margin-top: 13px; align-items: center; }
+    .month-pill {
+      min-height: 46px;
+      border-radius: 16px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      text-align: center;
+      font-weight: 900;
+      box-shadow: 0 8px 22px rgba(15,23,42,.08);
+      text-transform: capitalize;
+    }
+
+    .view { display: none; animation: enter .18s ease-out; }
+    .view.active { display: grid; gap: 13px; }
+    @keyframes enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .grid { display: grid; gap: 13px; }
+    .grid.two { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .grid.three { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    .card {
+      background: color-mix(in srgb, var(--card) 96%, transparent);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      padding: 15px;
+      box-shadow: var(--shadow);
+    }
+    .card.compact { border-radius: var(--radius-lg); padding: 13px; box-shadow: 0 8px 22px rgba(15,23,42,.08); }
+    .card-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .section-note { color: var(--muted); font-size: .9rem; line-height: 1.35; }
+
+    .hero {
+      overflow: hidden;
+      position: relative;
+      color: #fff;
+      border: 0;
+      background: linear-gradient(135deg, rgba(37,99,235,.97), rgba(14,165,233,.92));
+      box-shadow: 0 18px 48px rgba(37,99,235,.28);
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 190px;
+      height: 190px;
+      right: -80px;
+      top: -60px;
+      background: rgba(255,255,255,.16);
+      border-radius: 999px;
+    }
+    .hero > * { position: relative; z-index: 1; }
+    .hero .muted { color: rgba(255,255,255,.78); }
+    .big-money { font-size: clamp(2rem, 11vw, 3.8rem); line-height: .98; font-weight: 950; letter-spacing: -.07em; margin: 10px 0 5px; }
+
+    .stat {
+      display: grid;
+      gap: 5px;
+      min-height: 100%;
+      border-radius: 20px;
+      padding: 13px;
+      background: var(--card-2);
+      border: 1px solid var(--line);
+    }
+    .stat strong { font-size: 1.04rem; letter-spacing: -.02em; }
+    .stat .label { color: var(--muted); font-size: .82rem; font-weight: 800; }
+    .stat.good strong { color: var(--ok); }
+    .stat.bad strong { color: var(--bad); }
+    .stat.warn strong { color: var(--warn); }
+
+    .btn {
+      min-height: 46px;
+      border-radius: 16px;
+      padding: 11px 14px;
+      background: var(--brand);
+      color: #fff;
+      font-weight: 900;
+      box-shadow: 0 10px 22px rgba(37,99,235,.22);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+    }
+    .btn.secondary { background: var(--card); color: var(--text); border: 1px solid var(--line); box-shadow: none; }
+    .btn.good { background: var(--ok); }
+    .btn.bad { background: var(--bad); }
+    .btn.warn { background: var(--warn); color: #111827; }
+    .btn.ghost { background: transparent; border: 1px solid var(--line); color: var(--text); box-shadow: none; }
+    .btn.small { min-height: 38px; padding: 8px 11px; border-radius: 13px; font-size: .86rem; }
+    .btn.full { width: 100%; }
+
+    .alert {
+      border-radius: 20px;
+      padding: 13px;
+      border: 1px solid var(--line);
+      background: var(--card-2);
+      display: grid;
+      gap: 6px;
+    }
+    .alert.good { border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); background: color-mix(in srgb, var(--ok) 12%, var(--card)); }
+    .alert.warn { border-color: color-mix(in srgb, var(--warn) 55%, var(--line)); background: color-mix(in srgb, var(--warn) 14%, var(--card)); }
+    .alert.bad { border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); background: color-mix(in srgb, var(--bad) 12%, var(--card)); }
+
+    .progress-wrap { display: grid; grid-template-columns: 104px 1fr; gap: 13px; align-items: center; }
+    .circle {
+      --pct: 0;
+      --clr: var(--brand);
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      background: conic-gradient(var(--clr) calc(var(--pct) * 1%), color-mix(in srgb, var(--line) 75%, transparent) 0);
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+    .circle::after { content: ""; position: absolute; inset: 10px; border-radius: 50%; background: var(--card); }
+    .circle span { position: relative; z-index: 1; font-size: 1.25rem; font-weight: 950; }
+    .bar { height: 12px; background: color-mix(in srgb, var(--line) 75%, transparent); border-radius: 999px; overflow: hidden; }
+    .bar > i { display: block; height: 100%; width: var(--w, 0%); border-radius: inherit; background: var(--brand); }
+    .bar.good > i { background: var(--ok); }
+    .bar.warn > i { background: var(--warn); }
+    .bar.bad > i { background: var(--bad); }
+    .bar.violet > i { background: var(--violet); }
+
+    .list { display: grid; gap: 9px; }
+    .item {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 10px;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--card-2);
+      padding: 10px;
+    }
+    .item.done { opacity: .78; }
+    .item-icon {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      font-size: 1.25rem;
+    }
+    .item-main { min-width: 0; display: grid; gap: 4px; }
+    .item-title { font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-meta { display: flex; gap: 6px; flex-wrap: wrap; color: var(--muted); font-size: .78rem; }
+    .amount { font-weight: 950; text-align: right; font-variant-numeric: tabular-nums; }
+    .amount.income { color: var(--ok); }
+    .amount.expense { color: var(--bad); }
+    .actions { display: flex; gap: 6px; align-items: center; justify-content: flex-end; margin-top: 7px; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 27px;
+      border-radius: 999px;
+      padding: 4px 9px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      font-size: .76rem;
+      font-weight: 850;
+      color: var(--muted);
+    }
+    .pill.good { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); }
+    .pill.bad { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); }
+    .pill.warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); }
+
+    .form-grid { display: grid; gap: 11px; }
+    .inline { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .inline label { display: flex; align-items: center; gap: 8px; font-weight: 850; color: var(--text); }
+    .split { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+    .three-cols { display: grid; grid-template-columns: 1fr 1fr .75fr; gap: 10px; }
+
+    .empty {
+      padding: 20px 12px;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed var(--line);
+      border-radius: 20px;
+      background: color-mix(in srgb, var(--card-2) 78%, transparent);
+    }
+
+    .category-row { display: grid; grid-template-columns: 1fr auto; gap: 9px; align-items: center; margin: 8px 0; }
+    .category-row .bar { height: 10px; }
+    .category-row strong { font-size: .92rem; }
+
+    .projection-row {
+      display: grid;
+      grid-template-columns: 82px 1fr auto;
+      gap: 9px;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .projection-row:last-child { border-bottom: 0; }
+    .projection-row .month { font-weight: 950; text-transform: capitalize; font-size: .82rem; }
+
+    .nav {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      z-index: 30;
+      width: min(930px, 100%);
+      padding: 8px 9px calc(8px + var(--safe-bottom));
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(18px);
+      border-top: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    .nav button {
+      min-height: 58px;
+      border-radius: 18px;
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      gap: 2px;
+      font-size: .72rem;
+      font-weight: 850;
+    }
+    .nav button span { font-size: 1.25rem; }
+    .nav button.active { background: var(--card); color: var(--brand); box-shadow: 0 8px 20px rgba(15,23,42,.10); }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--nav-h) + var(--safe-bottom) + 14px);
+      transform: translateX(-50%) translateY(18px);
+      max-width: min(520px, calc(100% - 28px));
+      background: #111827;
+      color: #fff;
+      border-radius: 16px;
+      padding: 11px 13px;
+      box-shadow: 0 16px 44px rgba(0,0,0,.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .18s ease, transform .18s ease;
+      z-index: 50;
+      font-weight: 800;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .danger-zone { border-color: color-mix(in srgb, var(--bad) 35%, var(--line)); }
+
+    @media (min-width: 720px) {
+      .desktop-two { grid-template-columns: 1.05fr .95fr; }
+      .desktop-three { grid-template-columns: repeat(3, minmax(0,1fr)); }
+      .app { padding-left: 18px; padding-right: 18px; }
+      .topbar { margin-left: -18px; margin-right: -18px; padding-left: 18px; padding-right: 18px; }
+    }
+
+    @media (max-width: 560px) {
+      .grid.two, .grid.three, .split, .three-cols { grid-template-columns: 1fr; }
+      .progress-wrap { grid-template-columns: 86px 1fr; }
+      .circle { width: 86px; height: 86px; }
+      .circle::after { inset: 9px; }
+      .circle span { font-size: 1.05rem; }
+      .item { grid-template-columns: auto 1fr; }
+      .item > .amount-block { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; align-items: center; }
+      .amount { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="topline">
+        <div>
+          <div class="eyebrow">Control de ingresos, gastos y cuotas</div>
+          <h1>Mi presupuesto mensual</h1>
+        </div>
+        <button class="theme-btn" id="themeBtn" type="button" aria-label="Cambiar tema">🌙</button>
+      </div>
+      <div class="month-row">
+        <button class="icon-btn" id="prevMonth" type="button" aria-label="Mes anterior">‹</button>
+        <button class="month-pill" id="todayBtn" type="button" title="Volver al mes actual">Julio 2026</button>
+        <button class="icon-btn" id="nextMonth" type="button" aria-label="Mes siguiente">›</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="view active" id="view-dashboard" aria-label="Resumen"></section>
+      <section class="view" id="view-movements" aria-label="Movimientos">
+        <div class="card">
+          <div class="card-title">
+            <div>
+              <h2>Agregar ingreso o gasto</h2>
+              <p class="section-note">Usa “fijo mensual” para sueldos, arriendo, servicios o pagos que se repiten automáticamente.</p>
+            </div>
+          </div>
+          <form class="form-grid" id="movementForm">
+            <div class="split">
+              <label>Tipo
+                <select name="type" required>
+                  <option value="income">Ingreso</option>
+                  <option value="expense">Gasto</option>
+                </select>
+              </label>
+              <label>Clase
+                <select name="kind" required>
+                  <option value="variable">Variable / una vez</option>
+                  <option value="fixed">Fijo mensual</option>
+                </select>
+              </label>
+            </div>
+            <label>Nombre
+              <input name="name" required placeholder="Ej: Sueldo, supermercado, internet">
+            </label>
+            <div class="three-cols">
+              <label>Monto
+                <input name="amount" required inputmode="decimal" type="number" min="0" step="1" placeholder="0">
+              </label>
+              <label>Fecha
+                <input name="date" type="date" required>
+              </label>
+              <label>Día fijo
+                <input name="dueDay" type="number" min="1" max="31" placeholder="5">
+              </label>
+            </div>
+            <div class="split">
+              <label>Categoría con ícono
+                <select name="category" class="category-select"></select>
+              </label>
+              <label>Ícono personalizado
+                <input name="icon" maxlength="3" placeholder="Opcional: 🏠">
+              </label>
+            </div>
+            <label>Notas
+              <textarea name="notes" placeholder="Detalle opcional"></textarea>
+            </label>
+            <div class="inline">
+              <label><input type="checkbox" name="done"> Ya fue realizado / pagado este mes</label>
+            </div>
+            <button class="btn full" type="submit">Guardar movimiento</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <div>
+              <h2>Movimientos del mes</h2>
+              <p class="section-note">Marca lo realizado para actualizar el presupuesto en tiempo real.</p>
+            </div>
+          </div>
+          <div class="list" id="movementList"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-daily" aria-label="Día a día">
+        <div class="card">
+          <div class="card-title">
+            <div>
+              <h2>Gastos del día a día</h2>
+              <p class="section-note">Registra compras pequeñas rápidamente. Se agregan como gastos variables pagados.</p>
+            </div>
+          </div>
+          <form class="form-grid" id="dailyForm">
+            <div class="split">
+              <label>Descripción
+                <input name="name" required placeholder="Ej: café, almuerzo, farmacia">
+              </label>
+              <label>Monto
+                <input name="amount" required type="number" min="0" step="1" inputmode="decimal" placeholder="0">
+              </label>
+            </div>
+            <div class="split">
+              <label>Fecha
+                <input name="date" type="date" required>
+              </label>
+              <label>Categoría
+                <select name="category" class="category-select"></select>
+              </label>
+            </div>
+            <label>Ícono personalizado
+              <input name="icon" maxlength="3" placeholder="Opcional: ☕">
+            </label>
+            <button class="btn full" type="submit">Agregar gasto diario</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <div>
+              <h2>Resumen diario</h2>
+              <p class="section-note">Visualiza el total gastado por día durante el mes seleccionado.</p>
+            </div>
+          </div>
+          <div id="dailySummary" class="grid"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-installments" aria-label="Cuotas">
+        <div class="card">
+          <div class="card-title">
+            <div>
+              <h2>Agregar pago en cuotas</h2>
+              <p class="section-note">La app proyecta automáticamente cuándo baja tu carga mensual de deudas.</p>
+            </div>
+          </div>
+          <form class="form-grid" id="installmentForm">
+            <label>Nombre de la deuda o compra
+              <input name="name" required placeholder="Ej: Tarjeta, notebook, préstamo">
+            </label>
+            <div class="three-cols">
+              <label>Valor de cada cuota
+                <input name="amount" required type="number" min="0" step="1" inputmode="decimal" placeholder="0">
+              </label>
+              <label>Total de cuotas
+                <input name="total" required type="number" min="1" step="1" placeholder="12">
+              </label>
+              <label>Cuota actual
+                <input name="current" required type="number" min="1" step="1" placeholder="1">
+              </label>
+            </div>
+            <div class="three-cols">
+              <label>Mes de referencia
+                <input name="month" type="month" required>
+              </label>
+              <label>Día de pago
+                <input name="dueDay" type="number" min="1" max="31" placeholder="10">
+              </label>
+              <label>Categoría
+                <select name="category" class="category-select"></select>
+              </label>
+            </div>
+            <label>Ícono personalizado
+              <input name="icon" maxlength="3" placeholder="Opcional: 💳">
+            </label>
+            <div class="inline">
+              <label><input type="checkbox" name="done"> La cuota actual ya está pagada</label>
+            </div>
+            <button class="btn full" type="submit">Guardar pago en cuotas</button>
+          </form>
+        </div>
+
+        <div class="grid desktop-two">
+          <div class="card">
+            <div class="card-title">
+              <div>
+                <h2>Proyección de cuotas</h2>
+                <p class="section-note">Carga mensual estimada de deudas para los próximos meses.</p>
+              </div>
+            </div>
+            <div id="installmentProjection"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">
+              <div>
+                <h2>Cuotas activas</h2>
+                <p class="section-note">Puedes marcar cada cuota mensual como pagada desde el resumen o esta sección.</p>
+              </div>
+            </div>
+            <div class="list" id="installmentList"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-settings" aria-label="Ajustes">
+        <div class="card">
+          <div class="card-title">
+            <div>
+              <h2>Saldo real y saldo inicial</h2>
+              <p class="section-note">El saldo calculado usa: saldo inicial + ingresos realizados - gastos pagados. Compáralo con lo que realmente ves en tu banco.</p>
+            </div>
+          </div>
+          <form class="form-grid" id="balanceForm">
+            <div class="split">
+              <label>Saldo inicial del mes
+                <input name="startBalance" type="number" step="1" inputmode="decimal" placeholder="0">
+              </label>
+              <label>Saldo real actual en cuenta
+                <input name="realBalance" type="number" step="1" inputmode="decimal" placeholder="0">
+              </label>
+            </div>
+            <button class="btn full" type="submit">Guardar saldos</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <div>
+              <h2>Preferencias y respaldo</h2>
+              <p class="section-note">Los datos se guardan en este navegador con localStorage. Exporta un respaldo antes de borrar caché o cambiar de teléfono.</p>
+            </div>
+          </div>
+          <div class="form-grid">
+            <label>Moneda
+              <select id="currencySelect">
+                <option value="CLP">Peso chileno - CLP</option>
+                <option value="USD">Dólar - USD</option>
+                <option value="EUR">Euro - EUR</option>
+                <option value="MXN">Peso mexicano - MXN</option>
+                <option value="ARS">Peso argentino - ARS</option>
+                <option value="COP">Peso colombiano - COP</option>
+                <option value="PEN">Sol peruano - PEN</option>
+              </select>
+            </label>
+            <div class="split">
+              <button class="btn secondary" id="exportBtn" type="button">Exportar respaldo JSON</button>
+              <label class="btn secondary" style="margin:0; text-align:center; cursor:pointer;">
+                Importar respaldo JSON
+                <input id="importFile" type="file" accept="application/json" hidden>
+              </label>
+            </div>
+            <button class="btn ghost" id="sampleBtn" type="button">Cargar datos de ejemplo</button>
+          </div>
+        </div>
+
+        <div class="card danger-zone">
+          <div class="card-title">
+            <div>
+              <h2>Zona de cuidado</h2>
+              <p class="section-note">Esta acción borra todos los movimientos, cuotas y saldos guardados en este navegador.</p>
+            </div>
+          </div>
+          <button class="btn bad full" id="resetBtn" type="button">Borrar todos los datos</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="nav" aria-label="Navegación principal">
+    <button class="active" data-view="dashboard" type="button"><span>📊</span>Resumen</button>
+    <button data-view="movements" type="button"><span>➕</span>Movs.</button>
+    <button data-view="daily" type="button"><span>🛒</span>Diario</button>
+    <button data-view="installments" type="button"><span>💳</span>Cuotas</button>
+    <button data-view="settings" type="button"><span>⚙️</span>Ajustes</button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "presupuesto_mensual_android_v1";
+
+    const CATEGORIES = [
+      { key: "sueldo", label: "Sueldo", icon: "💼" },
+      { key: "extra", label: "Ingreso extra", icon: "✨" },
+      { key: "hogar", label: "Hogar", icon: "🏠" },
+      { key: "arriendo", label: "Arriendo / dividendo", icon: "🏘️" },
+      { key: "cuentas", label: "Cuentas y servicios", icon: "💡" },
+      { key: "comida", label: "Comida", icon: "🍔" },
+      { key: "supermercado", label: "Supermercado", icon: "🛒" },
+      { key: "transporte", label: "Transporte", icon: "🚌" },
+      { key: "salud", label: "Salud", icon: "💊" },
+      { key: "educacion", label: "Educación", icon: "🎓" },
+      { key: "deuda", label: "Deudas / cuotas", icon: "💳" },
+      { key: "ocio", label: "Ocio", icon: "🎮" },
+      { key: "familia", label: "Familia", icon: "👨‍👩‍👧" },
+      { key: "mascota", label: "Mascota", icon: "🐾" },
+      { key: "ahorro", label: "Ahorro", icon: "🏦" },
+      { key: "otro", label: "Otro", icon: "🏷️" }
+    ];
+
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+
+    let state = loadState();
+
+    function defaultState() {
+      const month = getCurrentMonth();
+      return {
+        version: 1,
+        theme: "light",
+        currency: "CLP",
+        activeMonth: month,
+        startBalances: {},
+        realBalances: {},
+        items: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (!saved || !Array.isArray(saved.items)) return defaultState();
+        return {
+          ...defaultState(),
+          ...saved,
+          startBalances: saved.startBalances || {},
+          realBalances: saved.realBalances || {},
+          items: saved.items.map(item => ({ ...item, done: item.done || {} }))
+        };
+      } catch (error) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function uid() {
+      if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+      return "id_" + Date.now().toString(36) + Math.random().toString(36).slice(2);
+    }
+
+    function getCurrentMonth() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    }
+
+    function todayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function parseMonth(month) {
+      const [year, m] = month.split("-").map(Number);
+      return new Date(year, m - 1, 1);
+    }
+
+    function addMonths(month, delta) {
+      const d = parseMonth(month);
+      d.setMonth(d.getMonth() + delta);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    }
+
+    function diffMonths(from, to) {
+      const a = parseMonth(from);
+      const b = parseMonth(to);
+      return (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth());
+    }
+
+    function monthName(month, opts = { month: "long", year: "numeric" }) {
+      return parseMonth(month).toLocaleDateString("es-CL", opts);
+    }
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    function money(value) {
+      const zeroDecimalCurrencies = new Set(["CLP", "COP", "ARS", "MXN"]);
+      return new Intl.NumberFormat("es-CL", {
+        style: "currency",
+        currency: state.currency || "CLP",
+        maximumFractionDigits: zeroDecimalCurrencies.has(state.currency) ? 0 : 2
+      }).format(Number(value) || 0);
+    }
+
+    function n(value) {
+      return Number(value) || 0;
+    }
+
+    function escapeHTML(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function categoryInfo(key) {
+      return CATEGORIES.find(c => c.key === key) || CATEGORIES.at(-1);
+    }
+
+    function getIcon(item) {
+      return item.icon || categoryInfo(item.category).icon;
+    }
+
+    function dueDate(month, day) {
+      const d = parseMonth(month);
+      const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+      return `${month}-${String(clamp(Number(day) || 1, 1, last)).padStart(2, "0")}`;
+    }
+
+    function occurrenceForMonth(item, month) {
+      const done = Boolean(item.done && item.done[month]);
+
+      if (item.kind === "fixed") {
+        if (diffMonths(item.startMonth, month) < 0) return null;
+        if (item.endMonth && diffMonths(month, item.endMonth) > 0) return null;
+        return {
+          ...item,
+          occurrenceMonth: month,
+          date: dueDate(month, item.dueDay || 1),
+          displayName: item.name,
+          done,
+          statusText: done ? (item.type === "income" ? "recibido" : "pagado") : "pendiente"
+        };
+      }
+
+      if (item.kind === "installment") {
+        const index = diffMonths(item.startMonth, month);
+        if (index < 0 || index >= Number(item.installmentsTotal)) return null;
+        return {
+          ...item,
+          occurrenceMonth: month,
+          date: dueDate(month, item.dueDay || 1),
+          displayName: `${item.name} · cuota ${index + 1}/${item.installmentsTotal}`,
+          installmentIndex: index + 1,
+          done,
+          statusText: done ? "pagada" : "pendiente"
+        };
+      }
+
+      if ((item.kind === "variable" || item.kind === "daily") && item.month === month) {
+        return {
+          ...item,
+          occurrenceMonth: month,
+          date: item.date || dueDate(month, item.dueDay || 1),
+          displayName: item.name,
+          done,
+          statusText: done ? (item.type === "income" ? "recibido" : "pagado") : "pendiente"
+        };
+      }
+
+      return null;
+    }
+
+    function itemsForMonth(month = state.activeMonth) {
+      return state.items
+        .map(item => occurrenceForMonth(item, month))
+        .filter(Boolean)
+        .sort((a, b) => String(a.date).localeCompare(String(b.date)) || a.displayName.localeCompare(b.displayName));
+    }
+
+    function monthSummary(month = state.activeMonth) {
+      const items = itemsForMonth(month);
+      const expectedIncome = sum(items.filter(i => i.type === "income"), "amount");
+      const expectedExpense = sum(items.filter(i => i.type === "expense"), "amount");
+      const receivedIncome = sum(items.filter(i => i.type === "income" && i.done), "amount");
+      const paidExpense = sum(items.filter(i => i.type === "expense" && i.done), "amount");
+      const pendingIncome = expectedIncome - receivedIncome;
+      const pendingExpense = expectedExpense - paidExpense;
+      const startBalance = n(state.startBalances[month]);
+      const realBalance = n(state.realBalances[month]);
+      const calculatedBalance = startBalance + receivedIncome - paidExpense;
+      const forecastEndBalance = startBalance + expectedIncome - expectedExpense;
+      const moneyAfterPending = realBalance + pendingIncome - pendingExpense;
+      const gap = realBalance - calculatedBalance;
+      const paymentPct = expectedExpense > 0 ? paidExpense / expectedExpense * 100 : 0;
+      const incomePct = expectedIncome > 0 ? receivedIncome / expectedIncome * 100 : 0;
+      const dailyTotal = sum(items.filter(i => i.kind === "daily"), "amount");
+      const installmentTotal = sum(items.filter(i => i.kind === "installment"), "amount");
+
+      return {
+        items,
+        expectedIncome,
+        expectedExpense,
+        receivedIncome,
+        paidExpense,
+        pendingIncome,
+        pendingExpense,
+        startBalance,
+        realBalance,
+        calculatedBalance,
+        forecastEndBalance,
+        moneyAfterPending,
+        gap,
+        paymentPct,
+        incomePct,
+        dailyTotal,
+        installmentTotal
+      };
+    }
+
+    function sum(items, prop) {
+      return items.reduce((acc, item) => acc + n(item[prop]), 0);
+    }
+
+    function statusFromSummary(summary) {
+      if (summary.pendingExpense <= 0 && summary.moneyAfterPending >= 0) {
+        return {
+          tone: "good",
+          title: "Mes bajo control",
+          text: `Ya cubriste tus pagos pendientes o tienes margen positivo. Margen estimado: ${money(summary.moneyAfterPending)}.`
+        };
+      }
+
+      if (summary.moneyAfterPending < 0) {
+        return {
+          tone: "bad",
+          title: "Riesgo de déficit",
+          text: `Con tu saldo real y pendientes, faltarían ${money(Math.abs(summary.moneyAfterPending))} para cubrir todo el mes.`
+        };
+      }
+
+      if (summary.pendingExpense > summary.realBalance + summary.pendingIncome) {
+        return {
+          tone: "bad",
+          title: "Pagos pendientes mayores al dinero disponible",
+          text: `Quedan ${money(summary.pendingExpense)} por pagar y el saldo real más ingresos pendientes no alcanza.`
+        };
+      }
+
+      return {
+        tone: "warn",
+        title: "Aún quedan pagos por cubrir",
+        text: `Quedan ${money(summary.pendingExpense)} por pagar. Si entra todo lo pendiente, el margen sería ${money(summary.moneyAfterPending)}.`
+      };
+    }
+
+    function render() {
+      document.documentElement.dataset.theme = state.theme || "light";
+      $("#themeBtn").textContent = state.theme === "dark" ? "☀️" : "🌙";
+      $("#todayBtn").textContent = monthName(state.activeMonth);
+      $("#currencySelect").value = state.currency || "CLP";
+      renderDashboard();
+      renderMovementList();
+      renderDaily();
+      renderInstallments();
+      fillBalanceForm();
+      saveState();
+    }
+
+    function renderDashboard() {
+      const root = $("#view-dashboard");
+      const summary = monthSummary();
+      const status = statusFromSummary(summary);
+      const expenseItems = summary.items.filter(i => i.type === "expense");
+      const pendingItems = expenseItems.filter(i => !i.done);
+      const nextPending = pendingItems.slice(0, 5);
+      const categoryRows = categoryBreakdown(expenseItems);
+
+      root.innerHTML = `
+        <div class="card hero">
+          <p class="muted">Disponible estimado después de pagar pendientes</p>
+          <div class="big-money mono">${money(summary.moneyAfterPending)}</div>
+          <p class="muted">Saldo real: <strong>${money(summary.realBalance)}</strong> · Pendiente por pagar: <strong>${money(summary.pendingExpense)}</strong></p>
+        </div>
+
+        <div class="grid desktop-three">
+          ${statCard("Ingresos esperados", summary.expectedIncome, "💰", "good")}
+          ${statCard("Gastos esperados", summary.expectedExpense, "🧾", summary.expectedExpense > summary.expectedIncome ? "bad" : "")}
+          ${statCard("Saldo final proyectado", summary.forecastEndBalance, "📅", summary.forecastEndBalance >= 0 ? "good" : "bad")}
+          ${statCard("Ingresos recibidos", summary.receivedIncome, "✅", "good")}
+          ${statCard("Gastos pagados", summary.paidExpense, "✔️", "warn")}
+          ${statCard("Gastos diarios", summary.dailyTotal, "🛒", summary.dailyTotal > 0 ? "warn" : "")}
+        </div>
+
+        <div class="alert ${status.tone}">
+          <h3>${status.title}</h3>
+          <p>${status.text}</p>
+          <small>Diferencia banco vs. cálculo: <strong>${money(summary.gap)}</strong>. Si es distinta de cero, revisa gastos no registrados, saldos iniciales o movimientos pendientes.</small>
+        </div>
+
+        <div class="card compact">
+          <div class="card-title">
+            <div>
+              <h2>Actualizar saldo real</h2>
+              <p class="section-note">Úsalo para comparar tu banco con el presupuesto calculado.</p>
+            </div>
+          </div>
+          <div class="split">
+            <label>Saldo inicial del mes
+              <input id="quickStartBalance" type="number" inputmode="decimal" step="1" value="${summary.startBalance}">
+            </label>
+            <label>Saldo real actual
+              <input id="quickRealBalance" type="number" inputmode="decimal" step="1" value="${summary.realBalance}">
+            </label>
+          </div>
+          <button class="btn full" data-action="saveQuickBalance" type="button" style="margin-top:10px;">Guardar y recalcular</button>
+        </div>
+
+        <div class="grid desktop-two">
+          <div class="card">
+            <div class="card-title">
+              <div>
+                <h2>Avance de pagos</h2>
+                <p class="section-note">Porcentaje de gastos ya pagados durante el mes.</p>
+              </div>
+            </div>
+            ${progressBlock(summary.paymentPct, money(summary.paidExpense), `de ${money(summary.expectedExpense)} pagado`, "var(--ok)")}
+          </div>
+          <div class="card">
+            <div class="card-title">
+              <div>
+                <h2>Avance de ingresos</h2>
+                <p class="section-note">Porcentaje de ingresos ya recibidos.</p>
+              </div>
+            </div>
+            ${progressBlock(summary.incomePct, money(summary.receivedIncome), `de ${money(summary.expectedIncome)} recibido`, "var(--brand)")}
+          </div>
+        </div>
+
+        <div class="grid desktop-two">
+          <div class="card">
+            <div class="card-title">
+              <div>
+                <h2>Distribución de gastos</h2>
+                <p class="section-note">Categorías que más pesan en el mes.</p>
+              </div>
+            </div>
+            <div>${categoryRows.length ? categoryRows.map(row => categoryRow(row, summary.expectedExpense)).join("") : empty("Aún no hay gastos en este mes.")}</div>
+          </div>
+          <div class="card">
+            <div class="card-title">
+              <div>
+                <h2>Próximos pagos pendientes</h2>
+                <p class="section-note">Lo más urgente que queda por pagar.</p>
+              </div>
+            </div>
+            <div class="list">${nextPending.length ? nextPending.map(itemCard).join("") : empty("No tienes gastos pendientes para este mes.")}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function statCard(label, value, icon, tone = "") {
+      return `
+        <div class="stat ${tone}">
+          <span class="label">${icon} ${label}</span>
+          <strong class="mono">${money(value)}</strong>
+        </div>
+      `;
+    }
+
+    function progressBlock(pct, mainText, subText, color) {
+      const safePct = clamp(Math.round(pct), 0, 100);
+      return `
+        <div class="progress-wrap">
+          <div class="circle" style="--pct:${safePct};--clr:${color};"><span>${safePct}%</span></div>
+          <div class="grid">
+            <h3 class="mono">${mainText}</h3>
+            <p class="muted">${subText}</p>
+            <div class="bar"><i style="--w:${safePct}%"></i></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function categoryBreakdown(items) {
+      const map = new Map();
+      items.forEach(item => {
+        const info = categoryInfo(item.category);
+        const key = item.category || "otro";
+        if (!map.has(key)) map.set(key, { key, label: info.label, icon: item.icon || info.icon, total: 0 });
+        map.get(key).total += n(item.amount);
+      });
+      return Array.from(map.values()).sort((a, b) => b.total - a.total);
+    }
+
+    function categoryRow(row, total) {
+      const pct = total > 0 ? clamp(Math.round(row.total / total * 100), 0, 100) : 0;
+      return `
+        <div class="category-row">
+          <div>
+            <strong>${escapeHTML(row.icon)} ${escapeHTML(row.label)}</strong>
+            <div class="bar"><i style="--w:${pct}%"></i></div>
+          </div>
+          <div class="amount mono">${money(row.total)}<br><small>${pct}%</small></div>
+        </div>
+      `;
+    }
+
+    function renderMovementList() {
+      const items = itemsForMonth();
+      const root = $("#movementList");
+      root.innerHTML = items.length ? items.map(itemCard).join("") : empty("No hay movimientos en este mes. Agrega ingresos, gastos fijos o gastos variables.");
+    }
+
+    function itemCard(item) {
+      const amountClass = item.type === "income" ? "income" : "expense";
+      const sign = item.type === "income" ? "+" : "-";
+      const kindLabel = {
+        fixed: "fijo mensual",
+        variable: "variable",
+        daily: "día a día",
+        installment: "cuotas"
+      }[item.kind] || item.kind;
+      const statusTone = item.done ? "good" : "warn";
+      const dateLabel = item.date ? new Date(`${item.date}T00:00:00`).toLocaleDateString("es-CL", { day: "2-digit", month: "short" }) : "sin fecha";
+      const category = categoryInfo(item.category);
+      return `
+        <article class="item ${item.done ? "done" : ""}">
+          <div class="item-icon">${escapeHTML(getIcon(item))}</div>
+          <div class="item-main">
+            <div class="item-title">${escapeHTML(item.displayName || item.name)}</div>
+            <div class="item-meta">
+              <span class="pill">${dateLabel}</span>
+              <span class="pill">${escapeHTML(category.label)}</span>
+              <span class="pill">${kindLabel}</span>
+              <span class="pill ${statusTone}">${item.statusText}</span>
+            </div>
+            ${item.notes ? `<small>${escapeHTML(item.notes)}</small>` : ""}
+          </div>
+          <div class="amount-block">
+            <div class="amount ${amountClass} mono">${sign}${money(item.amount)}</div>
+            <div class="actions">
+              <button class="btn small ${item.done ? "secondary" : "good"}" data-action="toggleDone" data-id="${item.id}" data-month="${item.occurrenceMonth}" type="button">${item.done ? "Desmarcar" : "Marcar"}</button>
+              <button class="btn small bad" data-action="deleteItem" data-id="${item.id}" type="button">Borrar</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderDaily() {
+      const dailyItems = itemsForMonth().filter(i => i.kind === "daily");
+      const grouped = new Map();
+      dailyItems.forEach(item => {
+        const key = item.date || dueDate(state.activeMonth, 1);
+        if (!grouped.has(key)) grouped.set(key, []);
+        grouped.get(key).push(item);
+      });
+      const days = Array.from(grouped.entries()).sort((a, b) => b[0].localeCompare(a[0]));
+      const root = $("#dailySummary");
+      root.innerHTML = days.length ? days.map(([date, items]) => {
+        const total = sum(items, "amount");
+        const dateText = new Date(`${date}T00:00:00`).toLocaleDateString("es-CL", { weekday: "long", day: "2-digit", month: "long" });
+        return `
+          <div class="card compact">
+            <div class="card-title">
+              <div>
+                <h3 style="text-transform:capitalize;">${dateText}</h3>
+                <p class="section-note">${items.length} movimiento${items.length === 1 ? "" : "s"}</p>
+              </div>
+              <strong class="amount expense mono">${money(total)}</strong>
+            </div>
+            <div class="list">${items.map(itemCard).join("")}</div>
+          </div>
+        `;
+      }).join("") : empty("Aún no hay gastos diarios en este mes.");
+    }
+
+    function renderInstallments() {
+      const currentItems = itemsForMonth().filter(i => i.kind === "installment");
+      $("#installmentList").innerHTML = currentItems.length ? currentItems.map(itemCard).join("") : empty("No hay cuotas activas en este mes.");
+      $("#installmentProjection").innerHTML = projectionHTML();
+    }
+
+    function projectionHTML() {
+      const rows = [];
+      const nowLoad = installmentLoad(state.activeMonth);
+      let firstZero = null;
+      let firstDrop = null;
+
+      for (let i = 0; i < 18; i++) {
+        const month = addMonths(state.activeMonth, i);
+        const load = installmentLoad(month);
+        if (i > 0 && firstDrop === null && load < nowLoad) firstDrop = { month, load };
+        if (i > 0 && firstZero === null && load === 0) firstZero = month;
+        rows.push({ month, load });
+      }
+
+      const max = Math.max(...rows.map(r => r.load), 1);
+      let message = "";
+      if (nowLoad === 0) {
+        message = `<div class="alert good"><h3>Sin carga de cuotas este mes</h3><p>No tienes pagos en cuotas activos para ${monthName(state.activeMonth)}.</p></div>`;
+      } else if (firstZero) {
+        message = `<div class="alert good"><h3>Alivio completo proyectado</h3><p>Según las cuotas registradas, quedarías sin carga mensual de cuotas desde <strong>${monthName(firstZero)}</strong>.</p></div>`;
+      } else if (firstDrop) {
+        message = `<div class="alert warn"><h3>Próximo alivio</h3><p>Tu carga de cuotas baja a <strong>${money(firstDrop.load)}</strong> desde <strong>${monthName(firstDrop.month)}</strong>.</p></div>`;
+      } else {
+        message = `<div class="alert warn"><h3>Carga estable</h3><p>No se ve una baja de cuotas en los próximos 18 meses con los datos actuales.</p></div>`;
+      }
+
+      return `
+        <div class="grid">
+          ${message}
+          <div>
+            ${rows.map(row => {
+              const pct = clamp(Math.round(row.load / max * 100), 0, 100);
+              return `
+                <div class="projection-row">
+                  <div class="month">${monthName(row.month, { month: "short", year: "2-digit" })}</div>
+                  <div class="bar violet"><i style="--w:${pct}%"></i></div>
+                  <strong class="mono">${money(row.load)}</strong>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function installmentLoad(month) {
+      return sum(state.items.map(item => occurrenceForMonth(item, month)).filter(item => item && item.kind === "installment"), "amount");
+    }
+
+    function fillBalanceForm() {
+      const form = $("#balanceForm");
+      if (!form) return;
+      form.startBalance.value = state.startBalances[state.activeMonth] ?? "";
+      form.realBalance.value = state.realBalances[state.activeMonth] ?? "";
+    }
+
+    function empty(text) {
+      return `<div class="empty">${escapeHTML(text)}</div>`;
+    }
+
+    function populateCategorySelects() {
+      $$(".category-select").forEach(select => {
+        select.innerHTML = CATEGORIES.map(c => `<option value="${c.key}">${c.icon} ${c.label}</option>`).join("");
+      });
+    }
+
+    function defaultDateForActiveMonth() {
+      const today = todayISO();
+      return today.slice(0, 7) === state.activeMonth ? today : `${state.activeMonth}-01`;
+    }
+
+    function setDefaultDates() {
+      const date = defaultDateForActiveMonth();
+      $("#movementForm").date.value = date;
+      $("#dailyForm").date.value = date;
+      $("#installmentForm").month.value = state.activeMonth;
+      $("#movementForm").dueDay.value = Number(date.slice(-2));
+      $("#installmentForm").dueDay.value = Number(date.slice(-2));
+    }
+
+    function formData(form) {
+      return Object.fromEntries(new FormData(form).entries());
+    }
+
+    function addMovement(event) {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const data = formData(form);
+      const amount = n(data.amount);
+      if (amount <= 0) return toast("Ingresa un monto mayor que cero.");
+
+      const month = data.date ? data.date.slice(0, 7) : state.activeMonth;
+      const item = {
+        id: uid(),
+        type: data.type,
+        kind: data.kind,
+        name: data.name.trim(),
+        amount,
+        category: data.category || "otro",
+        icon: data.icon.trim(),
+        notes: data.notes.trim(),
+        month: data.kind === "variable" ? month : undefined,
+        date: data.kind === "variable" ? data.date : undefined,
+        startMonth: data.kind === "fixed" ? month : undefined,
+        dueDay: data.dueDay || (data.date ? Number(data.date.slice(-2)) : 1),
+        done: {}
+      };
+
+      if (form.done.checked) item.done[month] = true;
+      state.items.push(item);
+      form.reset();
+      setDefaultDates();
+      toast("Movimiento guardado.");
+      render();
+    }
+
+    function addDaily(event) {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const data = formData(form);
+      const amount = n(data.amount);
+      if (amount <= 0) return toast("Ingresa un monto mayor que cero.");
+      const month = data.date ? data.date.slice(0, 7) : state.activeMonth;
+      const item = {
+        id: uid(),
+        type: "expense",
+        kind: "daily",
+        name: data.name.trim(),
+        amount,
+        category: data.category || "comida",
+        icon: data.icon.trim(),
+        notes: "",
+        month,
+        date: data.date,
+        dueDay: Number(data.date.slice(-2)) || 1,
+        done: { [month]: true }
+      };
+      state.items.push(item);
+      form.reset();
+      setDefaultDates();
+      toast("Gasto diario agregado.");
+      render();
+    }
+
+    function addInstallment(event) {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const data = formData(form);
+      const amount = n(data.amount);
+      const total = Math.max(1, Math.floor(n(data.total)));
+      const current = clamp(Math.floor(n(data.current)), 1, total);
+      const referenceMonth = data.month || state.activeMonth;
+      const startMonth = addMonths(referenceMonth, -(current - 1));
+      const item = {
+        id: uid(),
+        type: "expense",
+        kind: "installment",
+        name: data.name.trim(),
+        amount,
+        category: data.category || "deuda",
+        icon: data.icon.trim() || "💳",
+        notes: "Pago en cuotas",
+        startMonth,
+        dueDay: data.dueDay || 1,
+        installmentsTotal: total,
+        done: {}
+      };
+
+      for (let i = 0; i < current - 1; i++) {
+        item.done[addMonths(startMonth, i)] = true;
+      }
+      if (form.done.checked) item.done[referenceMonth] = true;
+
+      state.items.push(item);
+      form.reset();
+      setDefaultDates();
+      toast("Pago en cuotas guardado.");
+      render();
+    }
+
+    function toggleDone(id, month) {
+      const item = state.items.find(x => x.id === id);
+      if (!item) return;
+      item.done = item.done || {};
+      item.done[month] = !item.done[month];
+      toast(item.done[month] ? "Marcado como realizado." : "Marcado como pendiente.");
+      render();
+    }
+
+    function deleteItem(id) {
+      const item = state.items.find(x => x.id === id);
+      if (!item) return;
+      const scope = item.kind === "fixed" ? "Este es un movimiento fijo. Se borrará de todos los meses. ¿Continuar?" :
+        item.kind === "installment" ? "Este pago en cuotas se borrará de toda la proyección. ¿Continuar?" :
+        "¿Borrar este movimiento?";
+      if (!confirm(scope)) return;
+      state.items = state.items.filter(x => x.id !== id);
+      toast("Movimiento borrado.");
+      render();
+    }
+
+    function saveBalances(startBalance, realBalance) {
+      state.startBalances[state.activeMonth] = n(startBalance);
+      state.realBalances[state.activeMonth] = n(realBalance);
+      toast("Saldos actualizados.");
+      render();
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `respaldo-presupuesto-${state.activeMonth}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      toast("Respaldo exportado.");
+    }
+
+    function importData(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          if (!imported || !Array.isArray(imported.items)) throw new Error("Formato inválido");
+          state = {
+            ...defaultState(),
+            ...imported,
+            items: imported.items.map(item => ({ ...item, done: item.done || {} }))
+          };
+          toast("Respaldo importado correctamente.");
+          render();
+        } catch (error) {
+          toast("No se pudo importar el respaldo.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function loadSampleData() {
+      if (state.items.length && !confirm("Esto agregará datos de ejemplo a tus datos actuales. ¿Continuar?")) return;
+      const m = state.activeMonth;
+      const sample = [
+        { id: uid(), type: "income", kind: "fixed", name: "Sueldo", amount: 1200000, category: "sueldo", icon: "💼", notes: "Ingreso fijo mensual", startMonth: m, dueDay: 30, done: { [m]: true } },
+        { id: uid(), type: "expense", kind: "fixed", name: "Arriendo", amount: 420000, category: "arriendo", icon: "🏠", notes: "Gasto fijo", startMonth: m, dueDay: 5, done: { [m]: true } },
+        { id: uid(), type: "expense", kind: "fixed", name: "Internet y teléfono", amount: 45000, category: "cuentas", icon: "📱", notes: "Servicio mensual", startMonth: m, dueDay: 12, done: {} },
+        { id: uid(), type: "expense", kind: "daily", name: "Supermercado", amount: 38000, category: "supermercado", icon: "🛒", notes: "", month: m, date: `${m}-03`, dueDay: 3, done: { [m]: true } },
+        { id: uid(), type: "expense", kind: "installment", name: "Tarjeta tienda", amount: 65000, category: "deuda", icon: "💳", notes: "Pago en cuotas", startMonth: addMonths(m, -2), dueDay: 18, installmentsTotal: 8, done: { [addMonths(m, -2)]: true, [addMonths(m, -1)]: true } }
+      ];
+      state.items.push(...sample);
+      state.startBalances[m] = state.startBalances[m] || 150000;
+      state.realBalances[m] = state.realBalances[m] || 812000;
+      toast("Datos de ejemplo cargados.");
+      render();
+    }
+
+    function toast(message) {
+      const el = $("#toast");
+      el.textContent = message;
+      el.classList.add("show");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => el.classList.remove("show"), 2300);
+    }
+
+    function wireEvents() {
+      $("#themeBtn").addEventListener("click", () => {
+        state.theme = state.theme === "dark" ? "light" : "dark";
+        render();
+      });
+
+      $("#prevMonth").addEventListener("click", () => {
+        state.activeMonth = addMonths(state.activeMonth, -1);
+        setDefaultDates();
+        render();
+      });
+
+      $("#nextMonth").addEventListener("click", () => {
+        state.activeMonth = addMonths(state.activeMonth, 1);
+        setDefaultDates();
+        render();
+      });
+
+      $("#todayBtn").addEventListener("click", () => {
+        state.activeMonth = getCurrentMonth();
+        setDefaultDates();
+        render();
+      });
+
+      $$(".nav button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const view = btn.dataset.view;
+          $$(".nav button").forEach(x => x.classList.toggle("active", x === btn));
+          $$(".view").forEach(section => section.classList.toggle("active", section.id === `view-${view}`));
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      $("#movementForm").addEventListener("submit", addMovement);
+      $("#dailyForm").addEventListener("submit", addDaily);
+      $("#installmentForm").addEventListener("submit", addInstallment);
+
+      $("#balanceForm").addEventListener("submit", event => {
+        event.preventDefault();
+        saveBalances(event.currentTarget.startBalance.value, event.currentTarget.realBalance.value);
+      });
+
+      $("#currencySelect").addEventListener("change", event => {
+        state.currency = event.target.value;
+        render();
+      });
+
+      $("#exportBtn").addEventListener("click", exportData);
+      $("#importFile").addEventListener("change", event => importData(event.target.files[0]));
+      $("#sampleBtn").addEventListener("click", loadSampleData);
+
+      $("#resetBtn").addEventListener("click", () => {
+        if (!confirm("¿Seguro que quieres borrar todos los datos? Esta acción no se puede deshacer.")) return;
+        localStorage.removeItem(STORAGE_KEY);
+        state = defaultState();
+        setDefaultDates();
+        toast("Datos borrados.");
+        render();
+      });
+
+      document.addEventListener("click", event => {
+        const btn = event.target.closest("[data-action]");
+        if (!btn) return;
+        const action = btn.dataset.action;
+        if (action === "toggleDone") toggleDone(btn.dataset.id, btn.dataset.month);
+        if (action === "deleteItem") deleteItem(btn.dataset.id);
+        if (action === "saveQuickBalance") {
+          saveBalances($("#quickStartBalance").value, $("#quickRealBalance").value);
+        }
+      });
+    }
+
+    populateCategorySelects();
+    setDefaultDates();
+    wireEvents();
+    render();
+  </script>
+</body>
+</html>
